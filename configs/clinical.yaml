@@ -1,0 +1,45 @@
+routing:
+  plane_min_confidence: 0.60
+  subplane_min_confidence: 0.50
+  auxiliary_subplane_head_probability: 0.15
+  measurements_by_subplane:
+    transthalamic: [HC]
+    transventricular: [HC, LVW]
+    transcerebellar: [HC]
+  measurements_by_plane:
+    abdomen: [AC]
+
+uncertainty:
+  std_threshold: 0.18
+  entropy_threshold: 0.65
+
+segmentation:
+  ellipse_ridge_good: 0.35
+  ellipse_ridge_min: 0.28
+  ellipse_edge_good: 0.30
+  ellipse_edge_min: 0.24
+  model_min_area_fraction: 0.01
+
+reference:
+  ga_min_weeks: 14.0
+  ga_max_weeks: 42.0
+
+conditions:
+  microcephaly:
+    measurement: HC
+    screening_z: -2.0
+    severe_z: -3.0
+  iugr:
+    measurement: AC
+    screening_centile: 10.0
+    severe_centile: 3.0
+  hydrocephalus:
+    measurement: LVW
+    mild_mm: 10.0
+    severe_mm: 15.0
+
+measurement_error:
+  model_relative_sd: 0.03
+  heuristic_relative_sd: 0.08
+  lvw_model_sd_mm: 0.8
+  lvw_heuristic_sd_mm: 2.5

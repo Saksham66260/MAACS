@@ -1,0 +1,91 @@
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: maacs
+      POSTGRES_USER: maacs
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-maacs}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U maacs -d maacs"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+    restart: unless-stopped
+
+  redis:
+    image: redis:7-alpine
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+    restart: unless-stopped
+
+  api:
+    build:
+      context: .
+      dockerfile: docker/Dockerfile.api
+    env_file:
+      - path: .env
+        required: false
+    environment:
+      MAACS_DATABASE_URL: postgresql+psycopg://maacs:${POSTGRES_PASSWORD:-maacs}@db:5432/maacs
+      MAACS_TASK_BACKEND: celery
+      MAACS_CELERY_BROKER_URL: redis://redis:6379/0
+      MAACS_CELERY_RESULT_BACKEND: redis://redis:6379/1
+      MAACS_STORAGE_DIR: /data/storage
+      MAACS_PRELOAD_MODELS: "false"
+      MAACS_ALLOWED_ORIGINS: http://localhost:8080
+    volumes:
+      - storage:/data/storage
+      - weights:/app/model_weights
+    depends_on:
+      db:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    restart: unless-stopped
+
+  worker:
+    build:
+      context: .
+      dockerfile: docker/Dockerfile.api
+    command: ["celery", "-A", "backend.app.workers.celery_app:celery_app", "worker", "-Q", "analysis", "--concurrency", "2", "--loglevel", "INFO"]
+    env_file:
+      - path: .env
+        required: false
+    environment:
+      MAACS_DATABASE_URL: postgresql+psycopg://maacs:${POSTGRES_PASSWORD:-maacs}@db:5432/maacs
+      MAACS_TASK_BACKEND: celery
+      MAACS_CELERY_BROKER_URL: redis://redis:6379/0
+      MAACS_CELERY_RESULT_BACKEND: redis://redis:6379/1
+      MAACS_STORAGE_DIR: /data/storage
+      MAACS_PRELOAD_MODELS: "true"
+    volumes:
+      - storage:/data/storage
+      - weights:/app/model_weights
+    healthcheck:
+      disable: true
+    depends_on:
+      db:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    restart: unless-stopped
+
+  frontend:
+    build:
+      context: .
+      dockerfile: docker/Dockerfile.frontend
+    ports:
+      - "8080:80"
+    depends_on:
+      - api
+    restart: unless-stopped
+
+volumes:
+  pgdata:
+  storage:
+  weights:

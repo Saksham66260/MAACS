@@ -1,0 +1,53 @@
+datasets:
+  fetal_planes_db: ""
+  plane_imagefolder: ""
+  subplane_imagefolder: ""
+  hc18_training_set: ""
+  lvw_images: ""
+  lvw_masks: ""
+  acouslic_root: ""
+  ac_images: ""
+  ac_masks: ""
+  abnormality_csv: ""
+
+plane_classifier:
+  enabled: true
+  arch: efficientnet_b3
+  pretrained: true
+  epochs: 25
+  batch_size: 32
+  balanced_sampler: true
+  folds: 1
+  tune_trials: 0
+
+brain_subplane:
+  enabled: true
+  arch: efficientnet_b3
+  pretrained: true
+  epochs: 30
+  batch_size: 32
+  balanced_sampler: true
+  folds: 5
+  tune_trials: 8
+
+head_hc:
+  enabled: true
+  epochs: 60
+  batch_size: 8
+  encoder_weights: imagenet
+
+ventricular_lvw:
+  enabled: true
+  epochs: 60
+  batch_size: 8
+  encoder_weights: imagenet
+
+abdomen_ac:
+  enabled: true
+  epochs: 60
+  batch_size: 8
+  encoder_weights: imagenet
+
+abnormality_fusion:
+  enabled: true
+  epochs: 150

@@ -1,0 +1,79 @@
+pipeline_version: "2.0.0"
+preprocessing_version: "1.2.0"
+
+models:
+  plane_classifier:
+    task: classification
+    arch: mobilenet_v3_small_plane
+    weights: model_weights/plane_classifier.pth
+    version: "1.0.0"
+    classes: [abdomen, head, other]
+    display_names:
+      abdomen: Abdomen
+      head: Head
+      other: Other
+    input_size: [224, 224]
+    grayscale_to_rgb: true
+    mean: [0.5, 0.5, 0.5]
+    std: [0.5, 0.5, 0.5]
+    mc_samples: 30
+
+  brain_subplane:
+    task: classification
+    arch: efficientnet_b0
+    weights: model_weights/brain_subplane_classifier.pth
+    version: "1.0.0"
+    classes: [transcerebellar, transthalamic, transventricular]
+    display_names:
+      transcerebellar: Trans-cerebellar
+      transthalamic: Trans-thalamic
+      transventricular: Trans-ventricular
+    input_size: [224, 224]
+    grayscale_to_rgb: true
+    mean: [0.5, 0.5, 0.5]
+    std: [0.5, 0.5, 0.5]
+    mc_samples: 30
+
+  head_hc:
+    task: segmentation
+    arch: unetplusplus
+    encoder: resnet34
+    weights: model_weights/hc_unetpp_resnet34.pth
+    version: "1.0.0"
+    input_size: [320, 480]
+    mean: [0.485, 0.456, 0.406]
+    std: [0.229, 0.224, 0.225]
+    threshold: 0.5
+    fallback: ellipse_ridge
+
+  ventricular_lvw:
+    task: segmentation
+    arch: unet
+    encoder: resnet18
+    weights: model_weights/lvw_unet_resnet18.pth
+    version: "1.0.0"
+    input_size: [320, 480]
+    mean: [0.485, 0.456, 0.406]
+    std: [0.229, 0.224, 0.225]
+    threshold: 0.5
+    fallback: ventricle_heuristic
+
+  abdomen_ac:
+    task: segmentation
+    arch: unetplusplus
+    encoder: resnet34
+    weights: model_weights/ac_unetpp_resnet34.pth
+    version: "1.0.0"
+    input_size: [320, 480]
+    mean: [0.485, 0.456, 0.406]
+    std: [0.229, 0.224, 0.225]
+    threshold: 0.5
+    fallback: ellipse_edge
+
+  abnormality_fusion:
+    task: multilabel
+    arch: fusion_gat
+    weights: model_weights/abnormality_fusion.pth
+    version: "1.0.0"
+    labels: [iugr, microcephaly, hydrocephalus]
+    mc_samples: 30
